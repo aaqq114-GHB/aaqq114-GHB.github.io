@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src blob: data:; img-src data: blob:; media-src blob: mediastream:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>현장 실사 입력</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Arial Narrow','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-stretch:condensed;background:#f4f6f8;color:#1d2833;font-size:15px}
+header{position:sticky;top:0;z-index:5;background:#0f5c6e;color:#fff;padding:8px 10px}
+header h1{font-size:16px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}header h1 small{font-weight:400;font-size:12px;opacity:.85}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:6px}.f label{font-size:11px;opacity:.85;display:flex;flex-direction:column;gap:2px}
+select,input,button{font-family:inherit}select,input{font-size:15px;padding:7px 8px;border:1px solid #c7d0d8;border-radius:6px;background:#fff;color:#1d2833;width:100%}
+.bar{display:flex;gap:6px;margin-top:6px}.bar input{flex:1}
+.prog{font-size:12px;margin-top:6px;display:flex;justify-content:space-between}
+main{padding:6px 8px 90px}
+.it{background:#fff;border:1px solid #dde3e8;border-radius:8px;padding:8px 10px;margin:6px 0;display:grid;grid-template-columns:1fr 104px;gap:4px 8px;align-items:center}
+.it.done{border-color:#2e9e6a;background:#f1fbf5}.it .m{font-weight:700;font-family:'Arial Narrow',Arial,sans-serif;font-size:16px}.it .d{font-size:12px;color:#5b6b78;grid-column:1}
+.it .o{font-size:11px;color:#0f5c6e}.it input.q{text-align:right;font-family:'Arial Narrow',Arial,sans-serif;font-size:20px;font-weight:700;padding:6px 8px;grid-row:1/span 3;grid-column:2}
+.it input.l{grid-column:1/-1;font-size:13px;padding:5px 8px}
+.grp{font-size:12px;font-weight:700;color:#5b6b78;margin:12px 2px 0}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dde3e8;padding:8px;display:flex;gap:8px;z-index:5}
+footer button{flex:1;font-size:15px;padding:11px;border-radius:8px;border:0;background:#0f5c6e;color:#fff;font-weight:700}footer button.s{background:#e7edf1;color:#1d2833;flex:.6}
+.empty{color:#5b6b78;text-align:center;padding:30px 0}
+footer button.c{background:#c2571a}[hidden]{display:none!important}
+#dlg{position:fixed;inset:0;z-index:9;background:rgb(0 0 0/.45);display:flex;align-items:flex-end}#dlg>div{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:12px}
+#dlg h2{font-size:17px;margin:0 0 8px}#dlg small{display:block;color:#5b6b78;word-break:break-all;margin:2px 0}.sc{border:1px solid #dde3e8;border-radius:8px;padding:8px 10px;margin:6px 0}.sc.ok{border-color:#2e9e6a}.sc.no{background:#f4f6f8;color:#5b6b78}.sc.off{background:#fdecea;border:2px solid #b3261e}.sc.off>.big:first-child{color:#b3261e}.sc.off .del{background:#fff;border:1px solid #b3261e;color:#b3261e;margin-top:8px}.sc img{width:100%;max-height:30vh;object-fit:contain;border-radius:4px;background:#eee}.sc .w{color:#b3261e;font-size:13px;font-weight:700}
+.sc .big{font-size:33px;line-height:1.1;font-weight:700;letter-spacing:-.3px;overflow-wrap:anywhere}.sc input.big{padding:4px 8px}.sc .nm{font-size:18px;margin:2px 0}.sc .lt{font-size:16px;color:#5b6b78;overflow-wrap:anywhere}.sc p{font-size:18px;margin:6px 0}.qy{display:grid;grid-template-columns:46px 46px minmax(0,1fr) 46px 46px;gap:5px;margin:8px 0 4px}.qy button{border:0;border-radius:8px;background:#e7edf1;color:#1d2833;font-size:18px;font-weight:700;padding:0;touch-action:manipulation}.qy input.n{font-size:46px;line-height:1;font-weight:700;text-align:center;height:68px;padding:0 2px;border:2px solid #0f5c6e;appearance:textfield;-moz-appearance:textfield}.qy input.n::-webkit-inner-spin-button{display:none}.qy input.chg{border-color:#c2571a;color:#c2571a}.lq{font-size:15px;display:flex;align-items:center;gap:8px;justify-content:center}.lq .del{padding:5px 10px}.g{display:grid;grid-template-columns:1.4fr 1fr;gap:6px 8px;margin-top:4px}.g label{font-size:12px;color:#5b6b78}.g input{font-size:17px;font-weight:700}.g input.n{text-align:right}
+.act{display:flex;gap:8px;margin-top:10px;position:sticky;bottom:0;background:#fff}.act button{flex:1;font-size:15px;padding:12px 6px;border:0;border-radius:8px;font-weight:700;background:#0f5c6e;color:#fff}.act button.s{background:#e7edf1;color:#1d2833;flex:.6}.act button.c{background:#c2571a}.del{border:0;background:#e7edf1;border-radius:6px;padding:8px 12px;font-size:13px}
+#lv{position:fixed;inset:0;z-index:10;background:#000;color:#fff}#lv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#lv i{position:absolute;left:12%;right:12%;top:50%;height:44vw;max-height:50vh;transform:translateY(-50%);border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 2px rgb(0 0 0/.4)}#lv p{position:absolute;left:0;right:0;top:0;margin:0;padding:16px 12px;font-size:18px;font-weight:700;text-align:center;background:rgb(0 0 0/.6)}#lv div{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px;background:rgb(0 0 0/.6)}#lv button{flex:1;border:0;border-radius:8px;padding:14px 6px;font-size:16px;font-weight:700;background:#e7edf1;color:#1d2833}
+#bLog{border:0;background:none;color:#fff;text-decoration:underline;font-size:12px;padding:0}
+</style></head><body>
+<header><h1>현장 실사 입력 <small id="ver"></small></h1>
+<div class="f"><label>실사자<input id="who" placeholder="이름"></label><label>창고<select id="sl"></select></label>
+<label>담당<select id="own"></select></label><label>차수<select id="rd"><option value="1">1차</option><option value="2">2차(재실사)</option><option value="3">3차</option></select></label></div>
+<div class="bar"><input id="q" placeholder="품번·품명 검색 (다른 품번도 검색됨)" autocomplete="off"></div>
+<div class="prog"><span id="pg"></span><button id="bLog" hidden></button><button id="po" style="border:0;background:none;color:#fff;text-decoration:underline;font-size:12px;padding:0">실사 파일</button><span id="sv"></span></div></header>
+<main id="list"></main>
+<footer><button class="s" id="bClr">지우기</button><button class="c" id="bCam" hidden>라벨 찍기</button><button id="bOut">결과 보내기</button></footer>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden><datalist id="ml"></datalist>
+<div id="dlg" hidden><div id="dl"></div></div>
+<div id="lv" hidden><video id="vid" playsinline muted></video><i></i><p id="lvT"></p><div><button id="lvX">닫기</button><button id="lvF" hidden>손전등</button><button id="lvP">사진으로</button></div></div>
+<div id="pk" style="position:fixed;inset:0;z-index:20;background:#fff;color:#1d2833;padding:28px 18px;display:flex;flex-direction:column;gap:14px;font-size:18px"><b style="font-size:24px">현장 실사 입력</b><span>카톡으로 받은 「현장실사앱_….html」 파일을 먼저 폰에 저장한 뒤 여기서 골라 주세요. 한 번만 고르면 다음부터 바로 열립니다.</span><button id="pb" style="border:0;border-radius:8px;background:#0f5c6e;color:#fff;font-size:20px;font-weight:700;padding:16px">실사 파일 고르기</button><button id="pc" hidden style="border:0;border-radius:8px;background:#e7edf1;font-size:16px;padding:12px">닫기</button><span id="pm" style="color:#b3261e;font-weight:700"></span><span style="font-size:14px;color:#5b6b78">고른 파일과 입력한 수량은 이 폰에만 저장되며 인터넷으로 보내지 않습니다.</span><input type="file" id="pf" hidden></div>
+<script src="scan-lib.js"></script>
+<script type="text/plain" id="app">
+const D=FD.d;
+const K='fieldcount_'+D.id,$=s=>document.querySelector(s);
+let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}st.q=st.q||{};st.l=st.l||{};st.s=(st.s||[]).filter(x=>x.no);st.id=st.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}$('#sv').textContent='자동 저장됨 '+new Date().toTimeString().slice(0,5)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SL=D.slocs.flatMap(s=>s==='5010'?['5010|P','5010|Q']:[s]),slT=v=>v==='5010|P'?'5010 생산':v==='5010|Q'?'5010 품질':v,base=v=>v.split('|')[0];
+$('#ver').textContent=`실사일 ${D.cnt||''} · ${D.grp||''}`;
+$('#sl').innerHTML=SL.map(v=>`<option value="${v}">${slT(v)}</option>`).join('');
+$('#who').value=st.who||'';$('#sl').value=st.sl||SL[0];$('#rd').value=st.rd||'1';
+function owners(){const s=base($('#sl').value);return [...new Set(D.items.map(o=>o.own?.[s]).filter(Boolean))].sort()}
+function fillOwn(){const os=owners();$('#own').innerHTML='<option value="">전체</option>'+os.map(n=>`<option>${esc(n)}</option>`).join('');$('#own').value=os.includes(st.own)?st.own:''}
+const key=(v,m)=>$('#rd').value+'|'+v+'|'+m,r4=x=>Math.round(x*1e4)/1e4,scTxt=k=>{const a=st.s.filter(x=>x.k===k);return a.length?` [라벨 ${a.length}장 ${r4(a.reduce((t,x)=>t+x.q,0)).toLocaleString()}]`:''};
+function render(){const v=$('#sl').value,s=base(v),ow=$('#own').value,q=$('#q').value.trim().toUpperCase();
+ const L=D.items.filter(o=>q||(o.in||[]).includes(s)||st.q[key(v,o.mat)]!=null).filter(o=>!ow||o.own?.[s]===ow).filter(o=>!q||o.mat.toUpperCase().includes(q)||String(o.desc).toUpperCase().includes(q));
+ let g='',h='',n=0;for(const o of L){if(o.grp!==g){g=o.grp;h+=`<div class="grp">${esc(g)}</div>`}const k=key(v,o.mat),val=st.q[k];if(val!=null&&val!=='')n++;
+  h+=`<div class="it${val!=null&&val!==''?' done':''}" data-m="${esc(o.mat)}"><span class="m">${esc(o.mat)}</span><input class="q" type="number" inputmode="decimal" placeholder="수량" value="${val??''}" data-k="${esc(k)}"><span class="d">${esc(o.desc)}</span><span class="o">${esc(o.own?.[s]||'')}${scTxt(k)}</span><input class="l" placeholder="위치·비고 (선택)" value="${esc(st.l[k]||'')}" data-l="${esc(k)}"></div>`}
+ $('#list').innerHTML=h||'<p class="empty">이 창고·담당에 해당하는 품번이 없습니다</p>';$('#pg').textContent=`${slT(v)} · ${n} / ${L.length} 입력`}
+$('#list').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){if(t.value==='')delete st.q[t.dataset.k];else st.q[t.dataset.k]=t.value;t.closest('.it').classList.toggle('done',t.value!=='');save();const v=$('#sl').value,all=$('#list').querySelectorAll('input.q');$('#pg').textContent=`${slT(v)} · ${[...all].filter(x=>x.value!=='').length} / ${all.length} 입력`}
+ if(t.dataset.l){if(t.value)st.l[t.dataset.l]=t.value;else delete st.l[t.dataset.l];save()}});
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('q')){e.preventDefault();const a=[...$('#list').querySelectorAll('input.q')],i=a.indexOf(e.target);if(a[i+1])a[i+1].focus();else e.target.blur()}});
+$('#who').addEventListener('change',()=>{st.who=$('#who').value.trim();save()});
+$('#sl').addEventListener('change',()=>{st.sl=$('#sl').value;save();fillOwn();render()});
+$('#own').addEventListener('change',()=>{st.own=$('#own').value;save();render()});
+$('#rd').addEventListener('change',()=>{st.rd=$('#rd').value;save();render()});
+$('#q').addEventListener('input',render);
+$('#bClr').addEventListener('click',()=>{const v=$('#sl').value;if(!confirm(`${slT(v)} ${$('#rd').value}차 입력을 모두 지울까요?`))return;for(const k of Object.keys(st.q))if(k.startsWith($('#rd').value+'|'+v+'|')){delete st.q[k];delete st.l[k]}st.s=st.s.filter(x=>!x.k.startsWith($('#rd').value+'|'+v+'|'));save();render()});
+$('#bOut').addEventListener('click',async()=>{const who=$('#who').value.trim();if(!who){alert('실사자 이름을 입력하세요');$('#who').focus();return}
+ const rows=[['실사일','실사자','창고','차수','품번','품명','수량','위치','입력시각','일련번호','라벨번호','라벨수량','팔레트','제외로트','기기','전송시각']],now=new Date(),p2=n=>String(n).padStart(2,'0'),ts=`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+ const dm=Object.fromEntries(D.items.map(o=>[o.mat,o.desc]));let n=0;
+ for(const [k,q] of Object.entries(st.q)){const [rd,v1,v2,...m]=k.split('|');const v=v1==='5010'&&(v2==='P'||v2==='Q')?v1+'|'+v2:v1,mat=v===v1?[v2,...m].join('|'):m.join('|');const A=st.s.filter(x=>x.k===k),rest=r4(+q-A.reduce((t,x)=>t+x.q,0)),B=[st.id,now.toISOString()];for(const x of A)rows.push([D.cnt||'',who,slT(v),rd,mat,dm[mat]||'',x.q,x.loc,x.t,x.no,x.c,x.lq??'',x.p||'',(x.x||[]).join(' '),...B]);if(rest||!A.length)rows.push([D.cnt||'',who,slT(v),rd,mat,dm[mat]||'',rest,st.l[k]||(A.length?'수기 조정':''),ts,'','','','','',...B]);n++}
+ if(!n){alert('입력한 수량이 없습니다');return}
+ const csv=String.fromCharCode(65279)+rows.map(r=>r.map(x=>{x=String(x??'');return (x.includes('"')||x.includes(',')||x.includes(String.fromCharCode(10)))?'"'+x.replace(/"/g,'""')+'"':x}).join(',')).join(String.fromCharCode(13,10));
+ const p=n=>String(n).padStart(2,'0'),name=`실사결과_${who}_${now.getFullYear()}${p(now.getMonth()+1)}${p(now.getDate())}_${p(now.getHours())}${p(now.getMinutes())}.csv`;
+ const file=new File([csv],name,{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();sent(file,n)});
+fillOwn();render();
+/* ---- 라벨 스캔: 코드 = 로트·팔레트번호. MES 로트표에서 품번·수량을 찾고, 표에 없으면 인쇄된 글자를 읽음. 라벨마다 일련번호와 재고위치를 남김 ---- */
+const IT=Object.fromEntries(D.items.map(o=>[o.mat,o])),ML=D.items.map(o=>o.mat),LF=String.fromCharCode(10);let cur=[],ready=null,ed=-1;
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),an=x=>String(x).toUpperCase().replace(/[^A-Z0-9]/g,''),p2=n=>String(n).padStart(2,'0'),nowT=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const LOT=FD.lot,LM=new Map(),PM=new Map(),GR=[];
+async function init(){if(LOT){const t=await new Response(new Blob([u8(LOT)]).stream().pipeThrough(new DecompressionStream('gzip'))).text();let g=-1;for(const r of t.split(LF)){if(r[0]==='#'){const [m,s,p]=r.slice(1).split('|');g=GR.push({m,s,p,l:[]})-1;if(p){if(!PM.has(p))PM.set(p,[]);PM.get(p).push(g)}}else{const i=r.lastIndexOf(' '),c=r.slice(0,i);LM.set(c,[g,+r.slice(i+1)]);GR[g].l.push(c)}}}
+ await ZXingWASM.prepareZXingModule({overrides:{wasmBinary:u8(ZXWASM).buffer},fireImmediately:true})}
+/* 로트표 조회. 팔레트는 이미 찍은 로트를 빼고, 이미 찍은 팔레트 안의 로트는 중복으로 봄 */
+function look(c){if(LM.has(c)){const [g,q]=LM.get(c),o=GR[g],h=o.p&&had(o.p);if(h&&!(h.x||[]).includes(c))return[{c,dup:h,why:'이미 찍은 팔레트 '+o.p+' 안의 로트'}];return[{c,m:o.m,q,ms:o.s,p:o.p,mes:1,sure:true}]}
+ if(PM.has(c))return PM.get(c).map(g=>{const o=GR[g],x=o.l.filter(had);return x.length===o.l.length?{c,dup:had(x[0]),why:'팔레트 안의 로트를 이미 모두 찍음'}:{c,m:o.m,q:r4(o.l.reduce((t,l)=>x.includes(l)?t:t+LM.get(l)[1],0)),ms:o.s,x,pal:o.l.length,mes:1,sure:true}});return null}
+const inR=x=>x.k.startsWith($('#rd').value+'|'),had=c=>st.s.find(x=>x.c===c&&inR(x)),vOf=k=>{const a=k.split('|');return a[1]==='5010'&&(a[2]==='P'||a[2]==='Q')?a[1]+'|'+a[2]:a[1]},mOf=k=>k.slice(k.indexOf('|')+vOf(k).length+2);
+const next=n=>{const m=String(n||'').match(/^(.*?)([0-9]+)$/);return m?m[1]+String(+m[2]+1).padStart(m[2].length,'0'):'001'};
+/* 사진·영상에서 코드 찾기: 여러 크기와 선명하게 한 그림으로 다시 시도하고, 폰에 내장된 판독기가 있으면 함께 씀 */
+const FM=['QRCode','DataMatrix','Code128'],cv=(s,sx,sy,sw,sh,k,f)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));const x=c.getContext('2d',{willReadFrequently:true});if(f)x.filter=f;x.imageSmoothingQuality='high';x.drawImage(s,sx,sy,sw,sh,0,0,c.width,c.height);return c},px=c=>c.getContext('2d').getImageData(0,0,c.width,c.height);
+let BD;const nat=async c=>{try{if(BD===undefined){BD=null;if('BarcodeDetector' in window){const a=await BarcodeDetector.getSupportedFormats(),f=['qr_code','data_matrix','code_128'].filter(x=>a.includes(x));if(f.length)BD=new BarcodeDetector({formats:f})}}if(!BD)return[];return(await BD.detect(c)).filter(r=>r.rawValue.trim()&&r.cornerPoints?.length===4).map(r=>{const [a,b,d,e]=r.cornerPoints;return{text:r.rawValue,format:{qr_code:'QRCode',data_matrix:'DataMatrix',code_128:'Code128'}[r.format],position:{topLeft:a,topRight:b,bottomRight:d,bottomLeft:e}}})}catch(e){return[]}};
+const zx=async(c,hard=true)=>(await ZXingWASM.readBarcodes(px(c),{tryHarder:hard,maxNumberOfSymbols:40,formats:FM})).filter(r=>r.text.trim());
+const mv=(R,k,x,y)=>R.map(r=>({text:r.text,format:r.format,position:Object.fromEntries(['topLeft','topRight','bottomRight','bottomLeft'].map(n=>[n,{x:r.position[n].x/k+x,y:r.position[n].y/k+y}]))}));
+async function find(c){let R=await zx(c);if(!R.length)R=await nat(c);if(R.length)return R;const W=c.width,H=c.height,M=Math.max(W,H);
+ for(const [z,f] of [[1600],[1000],[1600,'grayscale(1) contrast(1.8)'],[1000,'grayscale(1) contrast(2.5) brightness(1.3)'],[700]]){const k=Math.min(1,z/M);R=await zx(cv(c,0,0,W,H,k,f));if(R.length)return mv(R,k,0,0)}
+ for(const [a,b] of [[.25,.25],[0,0],[.5,0],[0,.5],[.5,.5]]){const x=a*W,y=b*H,k=Math.min(2,2400/(M/2));R=await zx(cv(c,x,y,W/2,H/2,k,'grayscale(1) contrast(1.4)'));if(R.length)return mv(R,k,x,y)}return[]}
+async function load(f){let m;try{m=await createImageBitmap(f)}catch(e){m=new Image();m.src=URL.createObjectURL(f);await m.decode()}const w=m.naturalWidth||m.width,h=m.naturalHeight||m.height,c=cv(m,0,0,w,h,Math.min(1,3200/Math.max(w,h)));m.close?.();return c}
+async function build(c,R){const im=px(c),two=R.filter(r=>r.format!=='Code128'),seen=new Set(),out=[];
+ for(const r of two.length?two:R){const t=r.text.trim().toUpperCase();if(seen.has(t))continue;seen.add(t);const h=had(t);if(h){out.push({c:t,dup:h});continue}const L=look(t);if(L){let im1='';if(r.format==='QRCode')try{im1=LAB.pic(im,r.position)}catch(e){}out.push(...L.map(o=>({...o,img:im1})));continue}const o={c:t,m:'',q:null,sure:false};
+  if(r.format==='QRCode'){try{const z=await LAB.read(im,r.position,ML);o.m=z.m.v||'';o.q=z.q.v;if(!o.m){const g=z.m.tx.join(' ').toUpperCase().match(/[A-Z0-9]{5}-[A-Z0-9]{5}/);if(g)o.m=g[0]}o.sure=!!(z.m.sure&&z.q.sure);if(o.m||o.q!=null)o.img=z.img}catch(e){o.err=1}}
+  const a=t.match(/^PL.+[/]SP(.+)$/),b=a&&D.items.find(i=>an(i.mat)===an(a[1]));if(b)o.m=b.mat;out.push(o)}const ps=new Set(out.filter(o=>o.pal&&!o.dup).map(o=>o.c));return out.filter(o=>!(o.p&&ps.has(o.p)))}
+const close=()=>{$('#dlg').hidden=true;cur=[];ed=-1};
+/* 실사 대상: 실사리스트에서 그 창고 장부에 재고가 있는 품번 */
+const tgt=(m,s)=>!!(IT[m]?.in||[]).includes(s),act=r=>!r.dup&&!r.off;
+function num1(){let no=st.no;for(const r of cur)if(act(r)&&!r.no){no=next(no);while(st.s.some(x=>inR(x)&&x.no===no)||cur.some(x=>x.no===no))no=next(no);r.no=no;r.loc=r.loc||st.loc||'';r.lq=r.q}}
+function offCard(r,i){const s=base($('#sl').value),o=IT[r.m],w=o?.in||[];return `<div class="sc off"><div class="big">실사 대상 아님</div><p>${esc(slT($('#sl').value))} 창고의 실사 대상이 아닙니다</p><b class="big">${esc(r.m)}</b><div class="nm">${esc(o?o.desc:'')}</div><div class="lt">${r.pal?'팔레트':'로트'} <b>${esc(r.c)}</b>${r.q!=null?' · 수량 '+r.q.toLocaleString():''}</div><p>${w.length?'대상 창고: <b>'+esc(w.join(', '))+'</b>':'이번 실사리스트에 없는 품번입니다'}${r.ms?'<br>MES 창고: <b>'+esc(r.ms)+'</b>':''}</p>${r.mes?'':'<div class="w">라벨 글자에서 읽은 품번입니다. 라벨과 다르면 「그래도 등록」을 눌러 고쳐 주세요</div>'}${r.img?`<img src="${r.img}" alt="찍은 라벨">`:''}<button class="del" data-ok="${i}">그래도 등록</button></div>`}
+function card(r,i){if(r.off)return offCard(r,i);if(r.dup)return `<div class="sc no"><div class="big">중복 · 세지 않음</div><p>지금 찍은 라벨번호<br><b>${esc(r.c)}</b></p><p>${r.why?esc(r.why):'같은 번호를 이미 등록했습니다'}<br><b class="big">${esc(r.dup.no)}</b><br>${esc(mOf(r.dup.k))} · ${r.dup.q.toLocaleString()}<br>${esc(slT(vOf(r.dup.k)))} · ${esc(r.dup.loc)} · ${esc(r.dup.t.slice(5))}</p><small>시험으로 찍은 기록이면 위쪽 「스캔 내역」에서 빼고 다시 찍으세요.</small></div>`;
+ const s=base(ed<0?$('#sl').value:vOf(st.s[ed].k)),o=IT[r.m],wn=[];if(!r.sure)wn.push(r.m||r.q!=null?'로트표에 없어 글자를 읽었습니다. 품번과 수량을 라벨과 비교해 주세요':'로트표에 없고 글자도 읽지 못했습니다. 직접 넣어 주세요');else if(ed<0&&!r.mes)wn.push('로트표에 없어 라벨 글자에서 읽었습니다');if(r.ms&&r.ms!==s)wn.push('MES 창고는 '+r.ms+', 지금 선택한 창고는 '+s+'입니다');if(r.m&&!tgt(r.m,s))wn.push(s+' 창고의 실사 대상이 아닙니다');
+ return `<div class="sc${r.sure?' ok':''}" data-c="${i}">${r.mes||ed>=0?`<div class="big">${esc(r.m)}</div><input class="pm" type="hidden" value="${esc(r.m)}">`:`<input class="pm big" list="ml" placeholder="품번" value="${esc(r.m)}" autocomplete="off">`}<div class="nm">${esc(o?o.desc:'')}</div><div class="lt">${r.pal?'팔레트':'로트'} <b>${esc(r.c)}</b>${r.pal?` · 로트 ${r.pal}개${r.x.length?' 중 이미 찍은 '+r.x.length+'개 제외':''}`:''}</div>${wn.map(w=>`<div class="w">${esc(w)}</div>`).join('')}
+ <div class="qy"><button data-st="-10">−10</button><button data-st="-1">−1</button><input class="n" type="number" inputmode="decimal" placeholder="수량" aria-label="실사수량" value="${r.q??''}"><button data-st="1">+1</button><button data-st="10">+10</button></div><div class="lq"${r.lq==null?' hidden':''}>${r.mes?'MES':'라벨'} 수량 <b>${r.lq==null?'':r.lq.toLocaleString()}</b> <button class="del" data-rs="${r.lq??''}">되돌리기</button></div>
+ <div class="g"><label>재고위치<input class="lo" value="${esc(r.loc)}" placeholder="예: A-03" autocomplete="off"></label><label>일련번호<input class="no" value="${esc(r.no)}" autocomplete="off"></label></div>${r.img?`<img src="${r.img}" alt="찍은 라벨">`:''}${cur.length>1?`<button class="del" data-skip="${i}">이 라벨 제외</button>`:''}</div>`}
+function show(){const can=cur.some(act);$('#dl').innerHTML=`<h2>${ed<0?esc(slT($('#sl').value))+' · '+$('#rd').value+'차':'등록 내용 고치기'}</h2>`+(cur.length?cur.map(card).join(''):`<p>사진에서 코드를 찾지 못했습니다. QR이 또렷하게 나오도록 20~30cm 거리에서 다시 찍어 주세요.</p>${bad?`<img src="${bad.u}" alt="찍은 사진" style="width:100%;max-height:45vh;object-fit:contain"><small>${bad.t}</small>`:''}`)+(can?'<small>일련번호를 라벨에도 적어 두세요. 폰마다 앞글자를 다르게(A-001, B-001) 쓰면 겹치지 않습니다.</small>':'')+`<div class="act"><button class="s" data-a="x">${can?'취소':'닫기'}</button>${ed>=0?'<button data-a="add">저장</button>':can?'<button data-a="add">등록</button><button class="c" data-a="next">등록하고 다음</button>':`<button class="c" data-a="cam">${cur.length?'다음 라벨 찍기':'다시 찍기'}</button>`}</div>`;$('#dlg').hidden=false}
+const pull=()=>{for(const e of $('#dl').querySelectorAll('[data-c]')){const r=cur[+e.dataset.c],g=c=>e.querySelector(c).value.trim();r.m=g('.pm').toUpperCase();r.q=g('.n')===''?null:+g('.n');r.loc=g('.lo');r.no=g('.no').toUpperCase()}};
+function less(x){const q=r4((+st.q[x.k]||0)-x.q);if(q>0||st.s.some(y=>y.k===x.k))st.q[x.k]=String(Math.max(0,q));else delete st.q[x.k]}
+function add(){pull();const L=cur.filter(act),v=ed<0?$('#sl').value:vOf(st.s[ed].k),rd=ed<0?$('#rd').value:st.s[ed].k[0],nos=new Set(st.s.filter((x,i)=>i!==ed&&x.k[0]===rd).map(x=>x.no));
+ for(const r of L){const e=!r.m?'품번을 넣어 주세요':!(r.q>=0)||r.q===null?'수량을 넣어 주세요':!r.loc?'재고위치를 넣어 주세요':!r.no?'일련번호를 넣어 주세요':nos.has(r.no)?'이미 쓴 일련번호입니다: '+r.no:'';if(e){alert(e+(L.length>1?LF+'라벨 '+r.c:''));return false}nos.add(r.no);if(ed<0&&r.okm!==r.m&&!tgt(r.m,base(v))&&!confirm(r.m+LF+slT(v)+' 창고의 실사 대상이 아닙니다. 그래도 등록할까요?'))return false}
+ if(!L.length)return false;if(ed>=0){const x=st.s.splice(ed,1)[0];less(x);Object.assign(cur[0],{t:x.t,p:x.p,x:x.x})}
+ for(const r of L){const x={k:rd+'|'+v+'|'+r.m,c:r.c,q:r.q,lq:r.lq??null,no:r.no,loc:r.loc,t:r.t||nowT(),p:r.p||'',x:r.x||[]};if(ed>=0)st.s.splice(ed,0,x);else{st.s.push(x);st.loc=r.loc;st.no=r.no}st.q[x.k]=String(r4((+st.q[x.k]||0)+x.q))}
+ save();const e=ed>=0;close();render();log();if(e)showLog();return true}
+/* 결과 보내기: 먼저 폰에 파일로 저장. 바로 공유할 때 제목·글을 함께 넘기면 카톡이 파일 대신 글만 보내므로 파일만 넘김 */
+let outF=null;function sent(f,n){outF=f;let can=false;try{can=!!navigator.canShare?.({files:[f]})}catch(e){}$('#dl').innerHTML=`<h2>결과 파일을 폰에 저장했습니다 (${n}품번)</h2><p style="font-size:18px;font-weight:700;overflow-wrap:anywhere">${esc(f.name)}</p><p>카톡 대화방에서 <b>+ → 파일</b>을 누르고 이 파일(다운로드 폴더)을 골라 실사주관자에게 보내세요.</p>${can?'<small>「바로 공유」로 보냈을 때 대화방에 파일이 아니라 글자만 보이면 위 방법으로 보내세요.</small>':''}<div class="act"><button class="s" data-a="x">닫기</button>${can?'<button class="c" data-a="shr">바로 공유</button>':''}</div>`;$('#dlg').hidden=false}
+function log(){$('#bLog').textContent='스캔 내역 '+st.s.length}
+function showLog(){$('#dl').innerHTML='<h2>스캔 내역 '+st.s.length+'건</h2>'+(st.s.map((x,i)=>`<div class="sc"><b>${esc(x.no)}</b> · ${esc(mOf(x.k))} <b>${x.q.toLocaleString()}</b><small>${esc(slT(vOf(x.k)))} ${esc(x.loc)} · ${x.k[0]}차 · ${esc(x.t.slice(5))} · ${esc(x.c)}</small><button class="del" data-e="${i}">고치기</button> <button class="del" data-d="${i}">빼기</button></div>`).reverse().join('')||'<p>아직 없습니다</p>')+'<div class="act"><button class="s" data-a="x">닫기</button></div>';$('#dlg').hidden=false}
+$('#dlg').addEventListener('click',e=>{const {a,d,skip,e:x,st:sp,rs,ok}=e.target.dataset;if(ok!=null){pull();const r=cur[+ok];r.off=0;r.okm=r.m;num1();show()}if(sp||rs){const n=e.target.closest('.sc').querySelector('.n');n.value=sp?Math.max(0,r4((+n.value||0)+ +sp)):rs;mark(n)}if(a==='x')close();if(a==='add')add();if(a==='next'){const c=cur.filter(act).at(-1)?.c;if(add()){just=c;go()}}if(a==='cam'){just=cur.length===1?cur[0].c:'';close();go()}if(a==='shr')navigator.share({files:[outF]}).catch(x=>{if(x.name!=='AbortError')alert('바로 공유할 수 없습니다. 카톡 대화방에서 + → 파일로 보내 주세요.')});if(a==='pic'){close();$('#cam').click()}
+ if(skip!=null){pull();cur.splice(+skip,1);show()}if(x!=null){ed=+x;const y=st.s[ed];cur=[{c:y.c,m:mOf(y.k),q:y.q,lq:y.lq,loc:y.loc,no:y.no,sure:true}];show()}
+ if(d!=null&&confirm('일련번호 '+st.s[+d].no+' 등록을 뺄까요?')){less(st.s.splice(+d,1)[0]);save();render();log();showLog()}});
+const mark=n=>{const r=cur[+n.closest('.sc').dataset.c];n.classList.toggle('chg',r.lq!=null&&+n.value!==r.lq)};$('#dlg').addEventListener('input',e=>{if(e.target.classList.contains('n'))mark(e.target);if(e.target.classList.contains('pm'))e.target.parentElement.querySelector('.nm').textContent=IT[e.target.value.trim().toUpperCase()]?.desc||''});$('#dlg').addEventListener('focusin',e=>{if(e.target.classList.contains('n'))e.target.select()});$('#bLog').addEventListener('click',showLog);$('#bClr').addEventListener('click',log);$('#bCam').addEventListener('click',()=>{just='';go()});
+let bad=null;const wait=()=>{$('#dl').innerHTML='<h2>라벨 읽는 중…</h2>';$('#dlg').hidden=false},fail=x=>{ready=null;$('#dl').innerHTML='<h2>스캔을 할 수 없습니다</h2><p>이 휴대폰 브라우저에서 지원하지 않습니다. 수량을 직접 입력해 주세요.</p><small>'+esc(x&&x.message||x)+'</small><div class="act"><button class="s" data-a="x">닫기</button></div>'};
+function put(L){cur=L;ed=-1;const s=base($('#sl').value);for(const r of cur){r.no='';r.off=!r.dup&&!!r.m&&!tgt(r.m,s)}num1();show()}
+$('#cam').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;wait();
+ try{await (ready=ready||init());const c=await load(f),R=await find(c);bad=R.length?null:{u:cv(c,0,0,c.width,c.height,Math.min(1,900/Math.max(c.width,c.height))).toDataURL('image/jpeg',.7),t:`사진 ${c.width}×${c.height} · 내장 판독기 ${BD?'있음':'없음'}`};put(await build(c,R))}catch(x){fail(x)}});
+/* 실시간 스캔: 비추기만 하면 가운데 라벨을 읽음. 카메라를 열 수 없는 브라우저에서는 사진 찍기로 바뀜 */
+let just='',strm=null,live=0,noLive='';const V=$('#vid');
+function stop(){live++;$('#lv').hidden=true;strm?.getTracks().forEach(t=>t.stop());strm=null;V.srcObject=null}
+async function go(){if(noLive||!navigator.mediaDevices?.getUserMedia)return $('#cam').click();const id=++live;$('#lv').hidden=false;$('#lvT').textContent='카메라 여는 중…';$('#lvF').hidden=true;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}}});if(id!==live)return s.getTracks().forEach(t=>t.stop());strm=s;V.srcObject=s;await V.play();const tr=s.getVideoTracks()[0],cp=tr.getCapabilities?.()||{};if(cp.focusMode?.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});$('#lvF').hidden=!cp.torch}
+ catch(x){if(id!==live)return;stop();noLive=x&&x.name||'오류';$('#dl').innerHTML='<h2>실시간 카메라를 열 수 없습니다</h2><p>사진으로 찍어 주세요. 카메라 버튼을 눌러 찍고 「확인」을 누르면 앱이 사진을 읽습니다.</p><small>'+esc(noLive)+'</small><div class="act"><button class="s" data-a="x">닫기</button><button class="c" data-a="pic">사진 찍기</button></div>';$('#dlg').hidden=false;return}
+ try{$('#lvT').textContent='준비 중…';await (ready=ready||init());if(id!==live)return;$('#lvT').textContent='QR이나 바코드를 가운데에 비추세요';let n=0,last='',lt=0,dc='',dt=0,ds=0;const t0=Date.now(),TX=r=>r.text.trim().toUpperCase(),old=c=>!!had(c)||!!look(c)?.every(x=>x.dup);
+  while(id===live){const w=V.videoWidth,h=V.videoHeight;if(!w||V.paused){await new Promise(r=>setTimeout(r,100));continue}const c=cv(V,0,0,w,h,1);let R=await nat(c);if(!R.length){const k=n%3===1?Math.min(1,1000/Math.max(w,h)):1;R=mv(await zx(k<1?cv(c,0,0,w,h,k):c,n%3===2),k,0,0)}n++;if(id!==live)return;
+   if(R.length){const d=r=>{const p=Object.values(r.position).filter(a=>a&&a.x!=null);return Math.hypot(p.reduce((t,a)=>t+a.x,0)/p.length-w/2,p.reduce((t,a)=>t+a.y,0)/p.length-h/2)};/* 아직 등록하지 않은 라벨을 먼저 고름. 옆에 보이는 등록된 라벨 때문에 중복으로 뜨지 않게 함 */
+    const nw=R.filter(r=>TX(r)!==just&&!old(TX(r))),P=nw.length?nw:R,two=P.filter(r=>r.format!=='Code128'),r=(two.length?two:P).sort((a,b)=>d(a)-d(b))[0],tx=TX(r);
+    if(!nw.length){const h=had(tx),now=Date.now();if(tx===just){$('#lvT').textContent=(h?'방금 등록한 라벨입니다 ('+h.no+')':'방금 찍은 라벨입니다')+'. 다음 라벨을 비추세요';await new Promise(r=>setTimeout(r,80));continue}
+     /* 중복 화면은 같은 라벨을 1.2초 이상 계속 비출 때만 */
+     if(tx!==dc||now-ds>2500){dc=tx;dt=now}ds=now;$('#lvT').textContent='이미 등록한 라벨'+(h?' ('+h.no+')':'')+' · 확인 중';if(now-dt<1200){await new Promise(r=>setTimeout(r,80));continue}}
+    /* 바코드만 읽힌 경우: 두 번 같은 값이어야 하고, 로트표에 없으면 글자를 읽을 QR이 잡히도록 잠시 더 봄 */
+    if(r.format==='Code128'){if(tx!==last){last=tx;lt=Date.now();continue}if(!had(tx)&&!LM.has(tx)&&!PM.has(tx)&&Date.now()-lt<2000)continue}
+    stop();navigator.vibrate?.(80);wait();put(await build(c,[r]));return}
+   if(Date.now()-t0>8000)$('#lvT').textContent='안 읽히면 20~30cm 거리에서 밝게 비추거나 「사진으로」를 누르세요';await new Promise(r=>setTimeout(r,60))}}catch(x){if(id!==live)return;stop();$('#dlg').hidden=false;fail(x)}}
+$('#lvX').addEventListener('click',stop);$('#lvP').addEventListener('click',()=>{stop();$('#cam').click()});$('#lvF').addEventListener('click',()=>{const t=strm?.getVideoTracks()[0];if(t){t._on=!t._on;t.applyConstraints({advanced:[{torch:t._on}]}).catch(()=>{})}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&strm)stop()});
+if(typeof ZXingWASM!=='undefined'&&typeof LAB!=='undefined'){$('#bCam').hidden=$('#bLog').hidden=false;$('#ml').innerHTML=D.items.map(o=>`<option value="${esc(o.mat)}">${esc(o.desc)}</option>`).join('');log()}
+</script>
+<script>
+/* 링크용 현장 앱: 이 페이지에는 실사 자료가 없음. 폰에서 고른 실사 파일만 읽고 이 폰 브라우저에만 보관. 위 보안 설정(connect-src)이 외부 전송을 막음 */
+var FD=null;const pk=document.getElementById('pk'),B=String.fromCharCode(10);
+const DB=()=>new Promise((y,n)=>{const r=indexedDB.open('fieldlink',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
+const dbx=async(m,f)=>{const d=await DB();return new Promise((y,n)=>{const q=f(d.transaction('k',m).objectStore('k'));q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)})};
+/* 자료는 JSON과 base64 글자로만 읽고, 고른 파일 안의 코드는 실행하지 않음 */
+function parse(x){const g=(a,b,f)=>{const i=x.indexOf(a,f||0);if(i<0)return null;const j=x.indexOf(b,i+a.length);return j<0?null:[x.slice(i+a.length,j),j]};const d=g(B+'const D=',';'+B);if(!d)return null;const o=JSON.parse(d[0]),l=g("const LOT='","'",d[1]);if(!o||!Array.isArray(o.items)||!Array.isArray(o.slocs))return null;return{d:o,lot:l&&/^[A-Za-z0-9+/=]*$/.test(l[0])?l[0]:''}}
+function run(x){FD=x;pk.hidden=true;const s=document.createElement('script');s.textContent=document.getElementById('app').textContent;document.body.append(s)}
+document.getElementById('pf').addEventListener('change',async e=>{const f=e.target.files[0],m=document.getElementById('pm');e.target.value='';if(!f)return;m.textContent='읽는 중…';try{const x=parse((await f.text()).split(String.fromCharCode(13)).join(''));if(!x)throw 0;x.name=f.name;try{await dbx('readwrite',s=>s.put(x,'d'))}catch(z){}location.hash='';if(FD)location.reload();else run(x)}catch(z){m.textContent='현장실사앱 파일이 아닙니다. 카톡으로 받은 「현장실사앱_….html」 파일을 골라 주세요.'}});
+document.getElementById('pb').addEventListener('click',()=>document.getElementById('pf').click());document.getElementById('po').addEventListener('click',()=>{pk.hidden=false;document.getElementById('pc').hidden=false});document.getElementById('pc').addEventListener('click',()=>{pk.hidden=true});
+dbx('readonly',s=>s.get('d')).then(x=>{if(x)run(x)}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
