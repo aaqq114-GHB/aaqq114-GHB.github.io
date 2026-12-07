@@ -26,7 +26,7 @@ footer button.c{background:#c2571a}[hidden]{display:none!important}
 #lv{position:fixed;inset:0;z-index:10;background:#000;color:#fff}#lv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#lv i{position:absolute;left:12%;right:12%;top:50%;height:44vw;max-height:50vh;transform:translateY(-50%);border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 2px rgb(0 0 0/.4)}#lv p{position:absolute;left:0;right:0;top:0;margin:0;padding:16px 12px;font-size:18px;font-weight:700;text-align:center;background:rgb(0 0 0/.6)}#lv div{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px;background:rgb(0 0 0/.6)}#lv button{flex:1;border:0;border-radius:8px;padding:14px 6px;font-size:16px;font-weight:700;background:#e7edf1;color:#1d2833}
 #bLog{border:0;background:none;color:#fff;text-decoration:underline;font-size:12px;padding:0}
 </style></head><body>
-<header><h1>현장 실사 입력 <small id="ver"></small></h1>
+<header><h1><span id="ttl">현장 실사 입력</span> <small id="ver"></small></h1>
 <div class="f"><label>실사자<input id="who" placeholder="이름"></label><label>창고<select id="sl"></select></label>
 <label>담당<select id="own"></select></label><label>차수<select id="rd"><option value="1">1차</option><option value="2">2차(재실사)</option><option value="3">3차</option></select></label></div>
 <div class="bar"><input id="q" placeholder="품번·품명 검색" autocomplete="off"></div>
@@ -45,7 +45,7 @@ let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}st.q=st.q||
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}$('#sv').textContent='자동 저장됨 '+new Date().toTimeString().slice(0,5)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SL=D.slocs.flatMap(s=>s==='5010'?['5010|P','5010|Q']:[s]),slT=v=>v==='5010|P'?'5010 생산':v==='5010|Q'?'5010 품질':v,base=v=>v.split('|')[0];
-$('#ver').textContent=`실사일 ${D.cnt||''} · ${D.grp||''}`;
+{const a=D.base||D.cnt||'';if(a){$('#ttl').textContent=document.title=`${a.slice(0,4)}년 ${+a.slice(5,7)}월 재고실사`}$('#ver').textContent=(D.base&&D.cnt?`실사기간 ${D.cnt.slice(5)}~${D.base.slice(5)}`:`실사일 ${D.cnt||''}`)+` · ${D.grp||''}`}
 $('#sl').innerHTML=SL.map(v=>`<option value="${v}">${slT(v)}</option>`).join('');
 $('#who').value=st.who||'';$('#sl').value=st.sl||SL[0];$('#rd').value=st.rd||'1';
 /* 입력할 수 있는 품번: 선택한 창고의 실사 대상이고, 담당을 골랐으면 그 담당의 품번 */
