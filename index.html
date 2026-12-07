@@ -46,7 +46,7 @@ let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}st.q=st.q||
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}$('#sv').textContent='자동 저장됨 '+new Date().toTimeString().slice(0,5)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SL=D.slocs.flatMap(s=>s==='5010'?['5010|P','5010|Q']:[s]),slT=v=>v==='5010|P'?'5010 생산':v==='5010|Q'?'5010 품질':v,base=v=>v.split('|')[0];
-{const a=D.base||D.cnt||'';if(a){$('#ttl').textContent=document.title=`${a.slice(0,4)}년 ${+a.slice(5,7)}월 재고실사`}$('#ver').textContent=(D.base&&D.cnt?`실사기간 ${D.cnt.slice(5)}~${D.base.slice(5)}`:`실사일 ${D.cnt||''}`)+` · ${D.grp||''}`}
+{const a=D.base||D.cnt||'';if(a){const tr=D.base&&D.base<'2026-12';$('#ttl').textContent=document.title=`${tr?'[연습용] ':''}${a.slice(0,4)}년 ${+a.slice(5,7)}월 재고실사`;if(tr)$('#ttl').style.color='#c2410c'}$('#ver').textContent=(D.base&&D.cnt?`실사기간 ${D.cnt.slice(5)}~${D.base.slice(5)}`:`실사일 ${D.cnt||''}`)+` · ${D.grp||''}`}
 $('#sl').innerHTML=SL.map(v=>`<option value="${v}">${slT(v)}</option>`).join('');
 $('#who').value=st.who||'';$('#sl').value=st.sl||SL[0];$('#rd').value=st.rd||'1';
 /* 입력할 수 있는 품번: 선택한 창고의 실사 대상이고, 담당을 골랐으면 그 담당의 품번 */
