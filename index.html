@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src blob: data:; img-src data: blob:; media-src blob: mediastream:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<html lang="ko"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src data: blob:; media-src blob: mediastream:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>현장 실사 입력</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Arial Narrow','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-stretch:condensed;background:#f4f6f8;color:#1d2833;font-size:15px}
@@ -31,13 +31,13 @@ footer button.c{background:#c2571a}[hidden]{display:none!important}
 <div class="f"><label>실사자<input id="who" placeholder="이름"></label><label>창고<select id="sl"></select></label>
 <label>담당<select id="own"></select></label><label>차수<select id="rd"><option value="1">1차</option><option value="2">2차(재실사)</option><option value="3">3차</option></select></label></div>
 <div class="bar"><input id="q" placeholder="품번·품명 검색" autocomplete="off"></div>
-<div class="prog"><span id="pg"></span><button id="bLog" hidden></button><button id="po" style="border:0;background:none;color:#fff;text-decoration:underline;font-size:14px;font-weight:700;padding:4px 0">실사 파일 바꾸기</button><span id="sv"></span></div></header>
+<div class="prog"><span id="pg"></span><button id="bLog" hidden></button><span id="sv"></span></div></header>
 <main id="list"></main>
 <footer><button class="s" id="bClr">지우기</button><button class="c" id="bCam" hidden>라벨 찍기</button><button id="bOut">확정·보내기</button></footer>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden><datalist id="ml"></datalist>
 <div id="dlg" hidden><div id="dl"></div></div>
 <div id="lv" hidden><video id="vid" playsinline muted></video><i></i><p id="lvT"></p><div><button id="lvX">닫기</button><button id="lvF" hidden>손전등</button><button id="lvP">사진으로</button></div></div>
-<div id="pk" style="position:fixed;inset:0;z-index:20;background:#fff;color:#1d2833;padding:28px 18px;display:flex;flex-direction:column;gap:14px;font-size:18px"><b style="font-size:24px">현장 실사 입력</b><span>카톡으로 받은 「현장실사앱_….html」 파일을 먼저 폰에 저장한 뒤 여기서 골라 주세요. 한 번만 고르면 다음부터 바로 열립니다.</span><button id="pb" style="border:0;border-radius:8px;background:#0f5c6e;color:#fff;font-size:20px;font-weight:700;padding:16px">실사 파일 고르기</button><button id="pc" hidden style="border:0;border-radius:8px;background:#e7edf1;font-size:16px;padding:12px">닫기</button><span id="pn" style="font-size:15px;overflow-wrap:anywhere"></span><span id="pm" style="color:#b3261e;font-weight:700"></span><span style="font-size:14px;color:#5b6b78">고른 파일과 입력한 수량은 이 폰에만 저장되며 인터넷으로 보내지 않습니다.</span><input type="file" id="pf" hidden></div>
+<div id="pk" style="position:fixed;inset:0;z-index:20;background:#fff;color:#1d2833;padding:28px 18px;display:flex;flex-direction:column;gap:14px;font-size:18px"><b style="font-size:24px">재고실사</b><span id="pm" style="font-weight:700">여는 중…</span></div>
 <script src="scan-lib.js"></script>
 <script type="text/plain" id="app">
 const D=FD.d;
@@ -168,15 +168,19 @@ $('#lvX').addEventListener('click',stop);$('#lvP').addEventListener('click',()=>
 if(typeof ZXingWASM!=='undefined'&&typeof LAB!=='undefined'){$('#bCam').hidden=$('#bLog').hidden=false;$('#ver').textContent+=LOT?' · 로트표 있음':' · 로트표 없음';$('#ml').innerHTML=D.items.map(o=>`<option value="${esc(o.mat)}">${esc(o.desc)}</option>`).join('');log()}
 </script>
 <script>
-/* 링크용 현장 앱: 이 페이지에는 실사 자료가 없음. 폰에서 고른 실사 파일만 읽고 이 폰 브라우저에만 보관. 위 보안 설정(connect-src)이 외부 전송을 막음 */
-var FD=null;const pk=document.getElementById('pk'),B=String.fromCharCode(10);
+/* 링크용 현장 앱. 실사 자료는 암호화되어 있고 열쇠는 카톡으로 보낸 링크의 # 뒤에만 있음(# 뒤는 서버로 가지 않음). 푼 자료와 입력한 수량은 이 폰 브라우저에만 보관 */
+var FD=null;const pk=document.getElementById('pk'),pm=document.getElementById('pm'),hx=u=>[...new Uint8Array(u)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const DB=()=>new Promise((y,n)=>{const r=indexedDB.open('fieldlink',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
 const dbx=async(m,f)=>{const d=await DB();return new Promise((y,n)=>{const q=f(d.transaction('k',m).objectStore('k'));q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)})};
-/* 자료는 JSON과 base64 글자로만 읽고, 고른 파일 안의 코드는 실행하지 않음 */
-function parse(x){const g=(a,b,f)=>{const i=x.indexOf(a,f||0);if(i<0)return null;const j=x.indexOf(b,i+a.length);return j<0?null:[x.slice(i+a.length,j),j]};const d=g(B+'const D=',';'+B);if(!d)return null;const o=JSON.parse(d[0]),l=g("const LOT='","'",d[1]);if(!o||!Array.isArray(o.items)||!Array.isArray(o.slocs))return null;return{d:o,lot:l&&/^[A-Za-z0-9+/=]*$/.test(l[0])?l[0]:''}}
 function run(x){FD=x;pk.hidden=true;const s=document.createElement('script');s.textContent=document.getElementById('app').textContent;document.body.append(s)}
-document.getElementById('pf').addEventListener('change',async e=>{const f=e.target.files[0],m=document.getElementById('pm');e.target.value='';if(!f)return;m.textContent='읽는 중…';try{const x=parse((await f.text()).split(String.fromCharCode(13)).join(''));if(!x)throw 0;x.name=f.name;if(!x.lot&&!confirm('이 파일에는 MES 로트표가 없어 라벨을 찍어도 품번과 수량이 나오지 않습니다.'+B+f.name+B+'그래도 쓸까요?')){m.textContent='로트표가 든 파일을 골라 주세요';return}let ok=1;try{await dbx('readwrite',s=>s.put(x,'d'))}catch(z){ok=0}location.hash='';if(!FD)run(x);else if(ok)location.reload();else m.textContent='이 폰에 새 파일을 저장하지 못했습니다. 저장 공간을 확인하거나 크롬에서 열어 주세요.'}catch(z){m.textContent='현장실사앱 파일이 아닙니다. 카톡으로 받은 「현장실사앱_….html」 파일을 골라 주세요.'}});
-document.getElementById('pb').addEventListener('click',()=>document.getElementById('pf').click());const ask=x=>{pk.style.display='flex';pk.hidden=false;document.getElementById('pc').hidden=false;document.getElementById('pn').textContent='지금 쓰는 파일: '+(x.name||'이름 없음')+(x.lot?' (로트표 있음)':' (로트표 없음)')};document.getElementById('po').addEventListener('click',()=>ask(FD));document.getElementById('pc').addEventListener('click',()=>{pk.hidden=true});
-dbx('readonly',s=>s.get('d')).then(x=>{if(!x)return;run(x);/* 로트표 없는 예전 파일이 남아 있으면 바로 바꾸게 함 */if(!x.lot){ask(x);document.getElementById('pm').textContent='저장된 파일에 MES 로트표가 없어 품번과 수량이 나오지 않습니다. 새로 받은 파일로 바꿔 주세요.'}}).catch(()=>{});
+(async()=>{const C=crypto.subtle,E=new TextEncoder(),k=(/[#&]k=([0-9a-f]{64})(?![0-9a-f])/i.exec(location.hash)||[])[1];let old=null;try{old=await dbx('readonly',s=>s.get('d'))}catch(e){}
+ if(!k){if(old&&old.lot)run(old);else pm.textContent=location.hash?'링크가 잘렸습니다. 카톡에서 받은 링크를 그대로 눌러 주세요.':'카톡으로 받은 실사 링크를 눌러서 열어 주세요.';return}
+ try{const mk=await C.importKey('raw',Uint8Array.from(k.match(/../g),h=>parseInt(h,16)),{name:'HMAC',hash:'SHA-256'},false,['sign']),der=s=>C.sign('HMAC',mk,E.encode(s)),id=hx(await der('id')).slice(0,16);if(old&&old.id===id)return run(old);
+  pm.textContent='실사 자료 받는 중…';let r;try{r=await fetch('d/'+id+'.bin',{cache:'no-store'})}catch(e){pm.textContent='인터넷에 연결되지 않아 실사 자료를 받지 못했습니다. 연결한 뒤 링크를 다시 눌러 주세요.';return}
+  if(!r.ok){pm.textContent=r.status===404?'지난 배포의 링크입니다. 새로 받은 링크를 눌러 주세요.':'실사 자료를 받지 못했습니다 ('+r.status+'). 잠시 뒤 링크를 다시 눌러 주세요.';return}
+  const b=new Uint8Array(await r.arrayBuffer()),n=b.length-32,vk=await C.importKey('raw',await der('mac'),{name:'HMAC',hash:'SHA-256'},false,['verify']);if(n<32||!await C.verify('HMAC',vk,b.slice(n),b.slice(0,n)))throw Error('검증 실패');
+  const x=JSON.parse(new TextDecoder().decode(await C.decrypt({name:'AES-CBC',iv:b.slice(0,16)},await C.importKey('raw',await der('enc'),'AES-CBC',false,['decrypt']),b.slice(16,n))));if(!Array.isArray(x.d?.items)||!x.lot)throw Error('자료 형식');x.id=id;try{await dbx('readwrite',s=>s.put(x,'d'))}catch(e){}run(x)}
+ catch(e){pm.textContent='실사 자료를 열지 못했습니다 ('+(e&&e.message||e)+'). 링크를 다시 눌러 주세요.'}})();
+addEventListener('hashchange',()=>location.reload());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
