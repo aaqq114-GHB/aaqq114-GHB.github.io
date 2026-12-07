@@ -23,4 +23,5 @@ async function read(im,P,list){const k=await init(),H=hom(P),T=async(...a)=>{con
  const A=[[-4.75,-.9,-.17,.62],[-4.6,-.95,-.3,.8],[-5,-.8,-.05,.55]],B=[[-4.75,1.7,-2.85,-2.1],[-4.6,1.6,-3,-1.95],[-4.6,1.6,-3.2,-2.2],[-4.6,1.6,-2.75,-1.85],[-4.6,1.6,-3.4,-2.4],[-4.2,1.2,-3.1,-2.05,130],[-4.2,1.2,-3.3,-2.1,60],[-4.2,1.2,-2.9,-1.7,60]],vote=async(Z,f)=>{const V={};let best=null,c0=null,tx=[];for(const z of Z){const r=await T(...z),v=f(r.t);tx.push(r.t.trim());c0=c0||r.c;if(v==null||v==='')continue;V[v]=(V[v]||0)+1;if(V[v]===2)return{v,sure:Object.keys(V).length===1,tx};best=best??v}return{v:Object.keys(V).length===1?best:null,sure:false,tx}};
  const q=await vote(A,qty),m=await vote(B,t=>part(t,list));return{q,m,img:pic(im,P)}}
 const pic=(im,P)=>crop(im,hom(P),-6.6,2,-2.95,.9,75).toDataURL('image/jpeg',.7);
-return{init,read,pic}})();
+const fits=(c,P)=>{const H=hom(P),m=4;return[[-4.6,-3],[1.6,-3],[-4.75,.62],[1,1]].every(([u,v])=>{const[x,y]=H(u,v);return x>=m&&y>=m&&x<=c.width-m&&y<=c.height-m})};
+return{init,read,pic,fits}})();
